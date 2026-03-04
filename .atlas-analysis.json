@@ -1,0 +1,119 @@
+{
+  "projectType": "framework",
+  "projectName": "My EverShop App",
+  "projectDescription": "E-commerce platform built on EverShop framework with modular extensions and custom themes",
+  "theme": "mint",
+  "primaryColor": "#2D5A3D",
+  "lightColor": "#E8F5E9",
+  "darkColor": "#1E3D2A",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "installation"
+            ]
+          },
+          {
+            "group": "Architecture",
+            "pages": [
+              "architecture/overview",
+              "architecture/project-structure",
+              "architecture/configuration"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "concepts/extensions",
+              "concepts/themes",
+              "concepts/routing",
+              "concepts/graphql"
+            ]
+          },
+          {
+            "group": "Development Guides",
+            "pages": [
+              "guides/creating-extensions",
+              "guides/creating-themes",
+              "guides/api-endpoints",
+              "guides/page-components",
+              "guides/event-subscribers",
+              "guides/cron-jobs"
+            ]
+          },
+          {
+            "group": "Extensions",
+            "pages": [
+              "extensions/overview",
+              "extensions/offline-payments",
+              "extensions/product-catalog",
+              "extensions/product-reviews"
+            ]
+          },
+          {
+            "group": "Themes",
+            "pages": [
+              "themes/overview",
+              "themes/anasuplements"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "GraphQL API",
+            "pages": [
+              "api/graphql/overview",
+              "api/graphql/queries",
+              "api/graphql/mutations"
+            ]
+          },
+          {
+            "group": "REST API",
+            "pages": [
+              "api/rest/overview",
+              "api/rest/endpoints"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "api/config/shop-settings",
+              "api/config/extensions",
+              "api/config/themes"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Modular extension system for custom functionality",
+    "Themeable frontend with React components",
+    "GraphQL API for data querying",
+    "Event-driven architecture with subscribers",
+    "Scheduled tasks with cron jobs",
+    "Multi-language and multi-currency support",
+    "TypeScript support for type-safe development",
+    "Custom payment methods integration"
+  ],
+  "publicApiSurface": [
+    "Extension API (api/, pages/, subscribers/, crons/, graphql/)",
+    "Theme API (pages/, components/)",
+    "Configuration API (config/*.json)",
+    "GraphQL resolvers and types",
+    "REST endpoints with route.json",
+    "Event subscriber hooks",
+    "Cron job schedulers",
+    "Layout system (areaId, sortOrder)",
+    "Query exports for data fetching"
+  ]
+}
