@@ -1,0 +1,243 @@
+---
+title: 'Shop Settings Configuration'
+description: 'Configure language, currency, and other shop-level settings in EverShop'
+---
+
+# Shop Settings Configuration
+
+Shop settings control the core behavior of your EverShop store, including language, currency, and regional preferences. These settings are configured in the `config/` directory.
+
+## Configuration Files
+
+EverShop uses a hierarchical configuration system with environment-specific overrides:
+
+- `config/default.json` - Base configuration for all environments
+- `config/development.json` - Development environment overrides
+- `config/production.json` - Production environment overrides
+
+<Note>
+Configuration files are merged at runtime. Environment-specific files override values from `default.json`.
+</Note>
+
+## Shop Configuration Schema
+
+The shop settings are defined under the `shop` key in your configuration files.
+
+### Language Setting
+
+<ParamField path="shop.language" type="string" required>
+  The default language code for your store. This determines which translation files are loaded from the `translations/` directory.
+  
+  **Supported values**: ISO 639-1 language codes (e.g., `en`, `es`, `fr`, `de`)
+  
+  **Default**: `es`
+</ParamField>
+
+### Currency Setting
+
+<ParamField path="shop.currency" type="string" required>
+  The default currency code for your store. This affects product pricing, checkout, and order displays.
+  
+  **Supported values**: ISO 4217 currency codes (e.g., `USD`, `EUR`, `GBP`, `MXN`)
+  
+  **Default**: `USD`
+</ParamField>
+
+## Configuration Examples
+
+### Basic Shop Configuration
+
+Here's a typical shop configuration from `config/default.json`:
+
+```json
+{
+  "shop": {
+    "language": "es",
+    "currency": "USD"
+  }
+}
+```
+
+### Multi-Environment Setup
+
+<Accordion title="Development Environment (config/development.json)">
+```json
+{
+  "shop": {
+    "language": "es",
+    "currency": "USD"
+  }
+}
+```
+
+Development environment typically mirrors production settings for consistency.
+</Accordion>
+
+<Accordion title="Production Environment (config/production.json)">
+```json
+{
+  "shop": {
+    "language": "es",
+    "currency": "USD"
+  }
+}
+```
+
+Production configuration should match your target market's language and currency.
+</Accordion>
+
+## Language Configuration
+
+### Translation Files
+
+Translation files are stored in the `translations/{language}/` directory. Each language has separate CSV files for different modules:
+
+```bash
+translations/
+└── es/
+    ├── catalog.csv      # Product catalog translations
+    ├── checkout.csv     # Checkout process translations
+    ├── customer.csv     # Customer account translations
+    └── general.csv      # General UI translations
+```
+
+### Adding a New Language
+
+To add support for a new language:
+
+1. Create a new directory under `translations/` with the language code:
+   ```bash
+   mkdir translations/en
+   ```
+
+2. Copy and translate the CSV files from an existing language:
+   ```bash
+   cp translations/es/*.csv translations/en/
+   ```
+
+3. Update the shop configuration:
+   ```json
+   {
+     "shop": {
+       "language": "en"
+     }
+   }
+   ```
+
+4. Rebuild the application:
+   ```bash
+   npm run build
+   ```
+
+<Warning>
+Changing the language or currency setting requires rebuilding the application with `npm run build` for changes to take effect.
+</Warning>
+
+## Currency Configuration
+
+### Supported Currencies
+
+EverShop supports any ISO 4217 currency code. Common examples:
+
+| Currency Code | Currency Name | Symbol |
+|--------------|---------------|--------|
+| USD | US Dollar | $ |
+| EUR | Euro | € |
+| GBP | British Pound | £ |
+| MXN | Mexican Peso | $ |
+| CAD | Canadian Dollar | $ |
+
+### Currency Display
+
+Currency formatting is automatically handled based on the configured currency code:
+
+```json
+{
+  "shop": {
+    "currency": "USD"
+  }
+}
+```
+
+This will format prices as: `$99.99`
+
+### Changing Currency
+
+To change your store's currency:
+
+1. Update the configuration file:
+   ```json
+   {
+     "shop": {
+       "currency": "EUR"
+     }
+   }
+   ```
+
+2. Rebuild the application:
+   ```bash
+   npm run build
+   ```
+
+3. Update your product prices to reflect the new currency
+
+<Note>
+EverShop does not automatically convert prices when you change the currency. You'll need to update product prices manually or via import.
+</Note>
+
+## Best Practices
+
+### Environment-Specific Settings
+
+Use environment-specific configuration files for different deployment stages:
+
+- **Development**: Use test currency and language settings
+- **Production**: Use your target market's language and currency
+
+### Configuration Management
+
+1. **Version Control**: Commit `default.json` and environment files to version control
+2. **Secrets**: Never store sensitive data in configuration files (use `.env` instead)
+3. **Documentation**: Document any custom configuration values for your team
+
+### Rebuilding After Changes
+
+<Warning>
+Any changes to configuration files require a rebuild:
+
+```bash
+# Development
+npm run dev  # Auto-rebuilds on changes
+
+# Production
+npm run build && npm run start
+```
+</Warning>
+
+## Common Issues
+
+<Accordion title="Language translations not showing">
+Ensure that:
+1. Translation files exist in `translations/{language}/`
+2. The language code matches exactly (case-sensitive)
+3. You've rebuilt the application after adding translations
+4. CSV files are properly formatted with correct encoding (UTF-8)
+</Accordion>
+
+<Accordion title="Currency symbol not displaying correctly">
+Verify:
+1. The currency code is a valid ISO 4217 code
+2. Your browser supports the currency symbol
+3. The application has been rebuilt after configuration changes
+</Accordion>
+
+## Related Configuration
+
+- [Extension Configuration](/api/config/extensions) - Configure enabled extensions
+- [Theme Configuration](/api/config/themes) - Configure active theme
+
+## Next Steps
+
+- Learn about [Extension Configuration](/api/config/extensions)
+- Explore [Theme Configuration](/api/config/themes)
+- Set up multi-language support for your store

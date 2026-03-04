@@ -1,80 +1,399 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: Quick Start
+description: Get your EverShop e-commerce store up and running in minutes
 ---
 
-## Get started in three steps
+## Get Started in 5 Minutes
 
-Get your documentation site running locally and make your first customization.
+This guide will help you quickly set up and run your EverShop application locally.
 
-### Step 1: Set up your local environment
+<Note>
+Before you begin, ensure you have **Node.js 18+** and **PostgreSQL 12+** installed on your system.
+</Note>
+
+## Prerequisites
+
+Verify you have the required software:
+
+```bash
+node --version  # Should be v18 or higher
+npm --version   # Should be v9 or higher
+psql --version  # Should be PostgreSQL 12 or higher
+```
+
+## Quick Setup
+
+<Steps>
+  <Step title="Clone or Navigate to Your Project">
+    If you already have the project, navigate to it:
+    
+    ```bash
+    cd my-evershop-app
+    ```
+  </Step>
+  
+  <Step title="Install Dependencies">
+    Install all required npm packages:
+    
+    ```bash
+    npm install
+    ```
+    
+    This installs:
+    - `@evershop/evershop` (v2.1.1) - Core framework
+    - TypeScript and type definitions
+    - Development tools
+  </Step>
+  
+  <Step title="Configure Database">
+    Create a `.env` file in the project root with your database credentials:
+    
+    ```bash
+    DB_HOST=localhost
+    DB_PORT=5432
+    DB_NAME=evershop
+    DB_USER=your_username
+    DB_PASSWORD=your_password
+    ```
+    
+    <Warning>
+    Never commit `.env` files to version control. The `.gitignore` is already configured to exclude them.
+    </Warning>
+  </Step>
+  
+  <Step title="Run Initial Setup">
+    Initialize the database and install EverShop:
+    
+    ```bash
+    npm run setup
+    ```
+    
+    This command:
+    - Creates database tables
+    - Sets up initial data
+    - Configures the system
+  </Step>
+  
+  <Step title="Start Development Server">
+    Launch the development server with hot reload:
+    
+    ```bash
+    npm run dev
+    ```
+    
+    Your store will be available at:
+    - **Storefront**: http://localhost:3000
+    - **Admin Panel**: http://localhost:3000/admin
+  </Step>
+</Steps>
+
+## Available Commands
+
+Here are the npm scripts configured in your `package.json`:
+
+<CodeGroup>
+
+```bash Development
+# Start development server with hot reload
+npm run dev
+
+# Accessible at http://localhost:3000
+# Changes to code automatically reload
+```
+
+```bash Production
+# Build the project for production
+npm run build
+
+# Start production server
+npm run start
+
+# Or combine both commands
+npm run build && npm run start
+```
+
+```bash Setup
+# Install and initialize EverShop
+npm run setup
+
+# Use this for first-time setup
+```
+
+</CodeGroup>
+
+## Verify Installation
+
+Once the development server is running, verify everything works:
+
+<Tabs>
+  <Tab title="Storefront">
+    Open http://localhost:3000 in your browser. You should see:
+    
+    - Homepage with featured products section
+    - Navigation header
+    - Product categories
+    - Footer with store information
+    
+    The current theme (`anasuplements`) uses a green color scheme optimized for supplement products.
+  </Tab>
+  
+  <Tab title="Admin Panel">
+    Navigate to http://localhost:3000/admin:
+    
+    - Log in with admin credentials (created during setup)
+    - Access product management
+    - Configure store settings
+    - Manage orders and customers
+  </Tab>
+  
+  <Tab title="API">
+    Test the GraphQL API at http://localhost:3000/graphql:
+    
+    ```graphql
+    query {
+      products(limit: 5) {
+        items {
+          productId
+          name
+          price
+          description
+        }
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+## Project Structure Overview
+
+Understand your project's organization:
+
+```bash
+my-evershop-app/
+├── config/                    # Configuration files
+│   ├── default.json          # Base settings
+│   ├── development.json      # Dev environment
+│   └── production.json       # Production environment
+├── extensions/               # Custom extensions
+│   ├── offlinePayments/     # Payment methods
+│   ├── productCatalog/      # Product features
+│   └── productReviews/      # Review system
+├── themes/                   # Visual themes
+│   └── anasuplements/       # Current active theme
+├── .env                      # Environment variables (create this)
+├── .evershop/               # Build output (DO NOT EDIT)
+├── node_modules/            # Dependencies (DO NOT EDIT)
+└── package.json             # Project dependencies
+```
+
+<Warning>
+**Important Directories**
+
+- ✅ Edit: `config/`, `extensions/`, `themes/`
+- ❌ Never edit: `.evershop/`, `node_modules/`
+</Warning>
+
+## Active Extensions
+
+Your project comes with these pre-configured extensions:
+
+<CardGroup cols={3}>
+  <Card title="offlinePayments" icon="money-bill">
+    Adds cash on delivery and bank transfer payment methods
+  </Card>
+  
+  <Card title="productCatalog" icon="boxes-stacked">
+    Extended product information system for supplements (ingredients, benefits, dosage)
+  </Card>
+  
+  <Card title="productReviews" icon="star">
+    Customer review and rating system for products
+  </Card>
+</CardGroup>
+
+All extensions are registered in `config/default.json`:
+
+```json
+{
+  "system": {
+    "extensions": [
+      {
+        "name": "offlinePayments",
+        "resolve": "extensions/offlinePayments",
+        "enabled": true
+      },
+      {
+        "name": "productCatalog",
+        "resolve": "extensions/productCatalog",
+        "enabled": true
+      },
+      {
+        "name": "productReviews",
+        "resolve": "extensions/productReviews",
+        "enabled": true
+      }
+    ],
+    "theme": "anasuplements"
+  }
+}
+```
+
+## Development Workflow
+
+<Steps>
+  <Step title="Make Changes">
+    Edit files in `extensions/` or `themes/`:
+    
+    - TypeScript files (`.ts`, `.tsx`)
+    - GraphQL schemas (`.graphql`)
+    - Configuration files (`.json`)
+  </Step>
+  
+  <Step title="Auto-Reload">
+    The development server automatically detects changes and reloads:
+    
+    - Backend changes rebuild the API
+    - Frontend changes update the UI
+    - No manual restart needed
+  </Step>
+  
+  <Step title="Test Changes">
+    View your changes immediately:
+    
+    - Refresh your browser
+    - Check the console for errors
+    - Verify functionality
+  </Step>
+</Steps>
+
+## Example: View Sample Extension
+
+Explore the sample extension to understand the structure:
+
+```bash
+extensions/sample/
+├── src/
+│   ├── api/createFoo/
+│   │   ├── route.json                      # API route config
+│   │   └── [bodyParser]createFoo.ts       # Endpoint handler
+│   ├── pages/frontStore/homepage/
+│   │   └── FooList.tsx                    # Page component
+│   ├── crons/
+│   │   └── everyMinute.ts                 # Scheduled job
+│   └── bootstrap.ts                        # Extension init
+├── package.json
+└── tsconfig.json
+```
+
+<Accordion title="View Sample API Endpoint">
+```typescript
+// extensions/sample/src/api/createFoo/[bodyParser]createFoo.ts
+import { EvershopRequest, EvershopResponse } from '@evershop/evershop';
+
+export default (request: EvershopRequest, response: EvershopResponse, next) => {
+  const { name, description } = request.body;
+
+  if (!name || !description) {
+    return response
+      .status(400)
+      .json({ error: 'Name and description are required' });
+  }
+
+  const newFoo = {
+    id: Date.now(),
+    name,
+    description
+  };
+
+  response.status(201).json({
+    success: true,
+    data: { foo: newFoo }
+  });
+};
+```
+
+With route configuration:
+
+```json
+// extensions/sample/src/api/createFoo/route.json
+{
+  "methods": ["POST"],
+  "path": "/foos",
+  "access": "private"
+}
+```
+</Accordion>
+
+## Common Issues
 
 <AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
+  <Accordion title="Port 3000 already in use">
+    If port 3000 is occupied, you can change it in `config/default.json`:
     
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
+    ```json
+    {
+      "system": {
+        "port": 3001
+      }
+    }
+    ```
   </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
+  
+  <Accordion title="Database connection error">
+    Verify your `.env` file has correct credentials:
     
-    <Tip>Your preview updates automatically as you edit files.</Tip>
+    ```bash
+    # Check PostgreSQL is running
+    sudo service postgresql status
+    
+    # Test connection
+    psql -h localhost -U your_username -d evershop
+    ```
+  </Accordion>
+  
+  <Accordion title="Module not found errors">
+    Reinstall dependencies:
+    
+    ```bash
+    rm -rf node_modules package-lock.json
+    npm install
+    ```
+  </Accordion>
+  
+  <Accordion title="TypeScript compilation errors">
+    Each extension has its own `tsconfig.json`. Check for type errors:
+    
+    ```bash
+    cd extensions/yourExtension
+    npm run tsc
+    ```
   </Accordion>
 </AccordionGroup>
 
-### Step 2: Deploy your changes
+## Next Steps
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
-
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
-
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
-
-### Step 3: Go live
-
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
-
-## Next steps
-
-Now that you have your docs running, explore these key features:
+Now that you have EverShop running:
 
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="Installation Guide" icon="download" href="/installation">
+    Learn about detailed configuration options and production setup
+  </Card>
+  
+  <Card title="Development Guide" icon="code" href="/development">
+    Build your first extension and customize your store
+  </Card>
+  
+  <Card title="Theme Customization" icon="palette" href="/themes/overview">
+    Modify the visual appearance and create custom themes
+  </Card>
+  
+  <Card title="API Reference" icon="book" href="/api-reference">
+    Explore the complete API documentation
+  </Card>
 </CardGroup>
 
 <Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
+**Need Help?**
+
+Check the `context/` directory in your project root for complete technical documentation in Spanish.
 </Note>

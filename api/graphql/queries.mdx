@@ -1,0 +1,429 @@
+---
+title: 'GraphQL Queries'
+description: 'Available GraphQL queries in the EverShop application'
+---
+
+## Introduction
+
+GraphQL queries allow you to fetch data from your EverShop application. This page documents all available queries across the application's extensions.
+
+## Query Structure
+
+Queries in EverShop follow the standard GraphQL query syntax:
+
+```graphql
+query QueryName {
+  fieldName(argument: value) {
+    field1
+    field2
+    nestedObject {
+      nestedField
+    }
+  }
+}
+```
+
+## Sample Extension Queries
+
+The sample extension demonstrates basic query patterns with the `Foo` type.
+
+### Query: `foo`
+
+Fetch a single Foo object by ID.
+
+<ParamField query="id" type="ID!" required>
+  The unique identifier of the Foo object
+</ParamField>
+
+<ResponseField name="foo" type="Foo">
+  Returns a Foo object or null if not found
+  
+  <Expandable title="Foo fields">
+    <ResponseField name="id" type="ID!">
+      Unique identifier
+    </ResponseField>
+    
+    <ResponseField name="name" type="String!">
+      Name of the Foo object
+    </ResponseField>
+    
+    <ResponseField name="description" type="String">
+      Optional description
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<CodeGroup>
+
+```graphql Query
+query GetFoo {
+  foo(id: "1") {
+    id
+    name
+    description
+  }
+}
+```
+
+```json Response
+{
+  "data": {
+    "foo": {
+      "id": "1",
+      "name": "Foo",
+      "description": "This is a Foo object"
+    }
+  }
+}
+```
+
+```javascript Resolver Implementation
+Query: {
+  foo: (root, { id }) => {
+    return fooList.find((foo) => foo.id === id);
+  }
+}
+```
+
+</CodeGroup>
+
+### Query: `foos`
+
+Fetch all Foo objects.
+
+<ResponseField name="foos" type="[Foo!]!">
+  Returns an array of all Foo objects (never null)
+  
+  <Expandable title="Foo fields">
+    <ResponseField name="id" type="ID!">
+      Unique identifier
+    </ResponseField>
+    
+    <ResponseField name="name" type="String!">
+      Name of the Foo object
+    </ResponseField>
+    
+    <ResponseField name="description" type="String">
+      Optional description
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<CodeGroup>
+
+```graphql Query
+query GetAllFoos {
+  foos {
+    id
+    name
+    description
+  }
+}
+```
+
+```json Response
+{
+  "data": {
+    "foos": [
+      {
+        "id": "1",
+        "name": "Foo",
+        "description": "This is a Foo object"
+      },
+      {
+        "id": "2",
+        "name": "Bar",
+        "description": "This is a Bar object"
+      },
+      {
+        "id": "3",
+        "name": "Baz",
+        "description": "This is a Baz object"
+      }
+    ]
+  }
+}
+```
+
+```javascript Resolver Implementation
+Query: {
+  foos: () => {
+    return fooList;
+  }
+}
+```
+
+</CodeGroup>
+
+## Product Extension Queries
+
+The productCatalog extension extends the core `Product` type with supplement-specific data.
+
+### Extended Type: `Product`
+
+When querying products, you can access supplement information through the extension field.
+
+<ResponseField name="extension" type="ProductExtension">
+  Additional product data extensions
+  
+  <Expandable title="ProductExtension fields">
+    <ResponseField name="supplement" type="Supplement">
+      Supplement-specific information
+      
+      <Expandable title="Supplement fields">
+        <ResponseField name="ingredients" type="String">
+          List of ingredients in the supplement
+        </ResponseField>
+        
+        <ResponseField name="benefits" type="[String]">
+          Array of health benefits
+        </ResponseField>
+        
+        <ResponseField name="presentation" type="String">
+          Product presentation format (capsules, powder, etc.)
+        </ResponseField>
+        
+        <ResponseField name="dosage" type="String">
+          Recommended dosage instructions
+        </ResponseField>
+        
+        <ResponseField name="warnings" type="String">
+          Usage warnings and contraindications
+        </ResponseField>
+        
+        <ResponseField name="storage" type="String">
+          Storage instructions
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<CodeGroup>
+
+```graphql Query
+query GetProductWithExtensions {
+  product(id: "123") {
+    id
+    name
+    price
+    extension {
+      supplement {
+        ingredients
+        benefits
+        presentation
+        dosage
+        warnings
+        storage
+      }
+    }
+  }
+}
+```
+
+```json Response Example
+{
+  "data": {
+    "product": {
+      "id": "123",
+      "name": "Vitamin D3 5000 IU",
+      "price": 24.99,
+      "extension": {
+        "supplement": {
+          "ingredients": "Vitamin D3 (as cholecalciferol), Extra virgin olive oil, Gelatin capsule",
+          "benefits": [
+            "Supports bone health",
+            "Immune system support",
+            "Maintains healthy calcium levels"
+          ],
+          "presentation": "Softgel capsules",
+          "dosage": "Take 1 capsule daily with a meal",
+          "warnings": "Consult your healthcare provider before use if pregnant or nursing",
+          "storage": "Store in a cool, dry place away from direct sunlight"
+        }
+      }
+    }
+  }
+}
+```
+
+```javascript Resolver Implementation
+Product: {
+  extension: (product) => {
+    return {
+      supplement: {
+        ingredients: product.ingredients || null,
+        benefits: product.benefits ? JSON.parse(product.benefits) : null,
+        presentation: product.presentation || null,
+        dosage: product.dosage || null,
+        warnings: product.warnings || null,
+        storage: product.storage || null
+      }
+    };
+  }
+}
+```
+
+</CodeGroup>
+
+## Query Examples in Components
+
+Here's how to use GraphQL queries in page components:
+
+### Basic Query Example
+
+```typescript extensions/sample/src/pages/frontStore/fooList/FooList.tsx
+import React from 'react';
+
+type Foo = {
+  id: string;
+  name: string;
+  description?: string;
+};
+
+type FooListProps = {
+  foos?: Foo[];
+};
+
+export default function FooList({ foos = [] }: FooListProps) {
+  return (
+    <div className="foo-list">
+      <h1>All Foos</h1>
+      {foos.map((foo) => (
+        <div key={foo.id} className="foo-item">
+          <h2>{foo.name}</h2>
+          {foo.description && <p>{foo.description}</p>}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export const layout = {
+  areaId: 'content',
+  sortOrder: 30
+};
+
+export const query = `
+  query {
+    foos {
+      id
+      name
+      description
+    }
+  }
+`;
+```
+
+### Query with Arguments
+
+```typescript
+export const query = `
+  query GetFoo($fooId: ID!) {
+    foo(id: $fooId) {
+      id
+      name
+      description
+    }
+  }
+`;
+```
+
+## Query Best Practices
+
+<CardGroup cols={2}>
+
+<Card title="Request Only What You Need" icon="filter">
+  Only query the fields you actually need to reduce data transfer and improve performance.
+</Card>
+
+<Card title="Use Fragments" icon="puzzle-piece">
+  Use GraphQL fragments to reuse common field selections across multiple queries.
+</Card>
+
+<Card title="Handle Null Values" icon="circle-exclamation">
+  Always check for null values in your components when fields are nullable.
+</Card>
+
+<Card title="Use Variables" icon="dollar-sign">
+  Use query variables instead of string interpolation for dynamic values.
+</Card>
+
+</CardGroup>
+
+## Error Handling
+
+Queries can return errors in the response:
+
+```json
+{
+  "data": {
+    "foo": null
+  },
+  "errors": [
+    {
+      "message": "Foo with id 999 not found",
+      "locations": [
+        {
+          "line": 2,
+          "column": 3
+        }
+      ],
+      "path": ["foo"]
+    }
+  ]
+}
+```
+
+<Note>
+Always check both the `data` and `errors` fields in the GraphQL response.
+</Note>
+
+## Creating Custom Queries
+
+To add a new query to your extension:
+
+1. Define the query in your GraphQL schema:
+   ```graphql
+   type Query {
+     myCustomQuery(arg: String!): CustomType
+   }
+   ```
+
+2. Implement the resolver:
+   ```javascript
+   export default {
+     Query: {
+       myCustomQuery: (root, { arg }, context) => {
+         // Implementation
+         return customData;
+       }
+     }
+   };
+   ```
+
+3. Use it in your components:
+   ```typescript
+   export const query = `
+     query {
+       myCustomQuery(arg: "value") {
+         field1
+         field2
+       }
+     }
+   `;
+   ```
+
+## Next Steps
+
+<CardGroup cols={2}>
+
+<Card title="GraphQL Mutations" icon="pen-to-square" href="/api/graphql/mutations">
+  Learn how to modify data with mutations
+</Card>
+
+<Card title="GraphQL Overview" icon="book" href="/api/graphql/overview">
+  Review GraphQL architecture and concepts
+</Card>
+
+</CardGroup>
