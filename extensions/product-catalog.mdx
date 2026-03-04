@@ -160,7 +160,7 @@ interface SupplementData {
 The extension adds a `ProductExtension` type to the GraphQL schema at `extensions/productCatalog/src/graphql/types/ProductExtension/ProductExtension.graphql`:
 
 ```graphql ProductExtension.graphql
-type SupplementInfo {
+type Supplement {
   ingredients: String
   benefits: [String]
   presentation: String
@@ -170,7 +170,7 @@ type SupplementInfo {
 }
 
 type ProductExtension {
-  supplement: SupplementInfo
+  supplement: Supplement
 }
 
 extend type Product {
